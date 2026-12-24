@@ -1,0 +1,43 @@
+name: Spark interoperability
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  round-trip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Spark
+        run: python -m pip install pyspark==4.1.4 py4j==0.10.9.9
+      - name: Fetch Iceberg runtime
+        run: |
+          jar="$RUNNER_TEMP/iceberg-spark-runtime.jar"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://repo.maven.apache.org/maven2/org/apache/iceberg/iceberg-spark-runtime-4.1_2.13/1.12.0/iceberg-spark-runtime-4.1_2.13-1.12.0.jar \
+            --output "$jar"
+          echo "3123c3798af642dd537230923548e013ef41cc28b6626e5225808cf5670a0f82  $jar" | sha256sum --check
+          echo "SPARK_ICEBERG_JAR=$jar" >> "$GITHUB_ENV"
+      - name: Run round trip
+        env:
+          SPARK_LOCAL_IP: 127.0.0.1
+        run: |
+          export SPARK_PYTHON="$(command -v python)"
+          go test -tags sparkinterop -run '^TestSparkInterop$' -count=1

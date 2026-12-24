@@ -1,0 +1,17 @@
+version: "2"
+
+run:
+  timeout: 15m
+  modules-download-mode: readonly
+  tests: true
+
+linters:
+  default: standard
+  enable:
+    - errorlint
+    - forcetypeassert
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false

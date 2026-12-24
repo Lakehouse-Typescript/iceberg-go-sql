@@ -1,0 +1,235 @@
+{
+  "version": "4.0.1",
+  "settings": {
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.storeAssignmentPolicy": "ANSI"
+  },
+  "queries": [
+    {
+      "sql": "SELECT INTERVAL '2-3' YEAR TO MONTH AS a, INTERVAL -'4' DAY AS b, INTERVAL '1 02:03:04.1234567' DAY TO SECOND AS c, INTERVAL 1 DAY 2 HOURS 3.25 SECONDS AS d",
+      "types": [
+        "interval year to month",
+        "interval day",
+        "interval day to second",
+        "interval day to second"
+      ],
+      "rows": [
+        [
+          "INTERVAL '2-3' YEAR TO MONTH",
+          "INTERVAL '-4' DAY",
+          "INTERVAL '1 02:03:04.123456' DAY TO SECOND",
+          "INTERVAL '1 02:00:03.25' DAY TO SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL '2 years 3 months' AS a, INTERVAL '1' HOUR '30' MINUTES AS b, INTERVAL 2 WEEKS AS c, INTERVAL 123 MICROSECONDS AS d",
+      "types": [
+        "interval year to month",
+        "interval hour to minute",
+        "interval day",
+        "interval second"
+      ],
+      "rows": [
+        [
+          "INTERVAL '2-3' YEAR TO MONTH",
+          "INTERVAL '01:30' HOUR TO MINUTE",
+          "INTERVAL '14' DAY",
+          "INTERVAL '00.000123' SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT -INTERVAL 2 DAYS AS a, INTERVAL 1 DAY + INTERVAL 3 HOURS AS b, INTERVAL '1' MONTH / 2 AS c, 2 * INTERVAL 3 SECONDS AS d, INTERVAL 1 YEAR = INTERVAL 12 MONTHS AS e",
+      "types": [
+        "interval day",
+        "interval day to hour",
+        "interval year to month",
+        "interval day to second",
+        "boolean"
+      ],
+      "rows": [
+        [
+          "INTERVAL '-2' DAY",
+          "INTERVAL '1 03' DAY TO HOUR",
+          "INTERVAL '0-1' YEAR TO MONTH",
+          "INTERVAL '0 00:00:06' DAY TO SECOND",
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('1-6' AS INTERVAL YEAR TO MONTH) AS a, CAST(INTERVAL '1-6' YEAR TO MONTH AS INTERVAL YEAR) AS b, TRY_CAST('bad' AS INTERVAL DAY) AS c, CAST(CAST(INTERVAL '1 02:03:04.5' DAY TO SECOND AS STRING) AS INTERVAL DAY TO SECOND) AS d",
+      "types": [
+        "interval year to month",
+        "interval year",
+        "interval day",
+        "interval day to second"
+      ],
+      "rows": [
+        [
+          "INTERVAL '1-6' YEAR TO MONTH",
+          "INTERVAL '1' YEAR",
+          null,
+          "INTERVAL '1 02:03:04.5' DAY TO SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT DATE '2024-01-01' - INTERVAL 1 HOUR AS a, DATE '2024-01-01' + INTERVAL 24 HOURS AS b, DATE '2024-01-01' + INTERVAL 0 HOURS AS c, DATE '2024-01-01' + INTERVAL 1 DAY AS d",
+      "types": [
+        "timestamp",
+        "timestamp",
+        "timestamp",
+        "date"
+      ],
+      "rows": [
+        [
+          "2023-12-31 23:00:00",
+          "2024-01-02 00:00:00",
+          "2024-01-01 00:00:00",
+          "2024-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL '1.5' SECOND AS a",
+      "types": [
+        "interval second"
+      ],
+      "rows": [
+        [
+          "INTERVAL '01.5' SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(INTERVAL '0' YEAR AS STRING) AS a, CAST(INTERVAL '0' MONTH AS STRING) AS b, CAST(INTERVAL '0' DAY AS STRING) AS c, CAST(INTERVAL '0' SECOND AS STRING) AS d",
+      "types": [
+        "string",
+        "string",
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "INTERVAL '0' YEAR",
+          "INTERVAL '0' MONTH",
+          "INTERVAL '0' DAY",
+          "INTERVAL '00' SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL '1' YEAR + INTERVAL '1' MONTH AS a, INTERVAL '1' DAY + INTERVAL '1' HOUR AS b, INTERVAL '1' DAY * 2 AS c, INTERVAL '1' DAY / 2 AS d",
+      "types": [
+        "interval year to month",
+        "interval day to hour",
+        "interval day to second",
+        "interval day to second"
+      ],
+      "rows": [
+        [
+          "INTERVAL '1-1' YEAR TO MONTH",
+          "INTERVAL '1 01' DAY TO HOUR",
+          "INTERVAL '2 00:00:00' DAY TO SECOND",
+          "INTERVAL '0 12:00:00' DAY TO SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL '1' DAY = INTERVAL '24' HOUR AS a",
+      "types": [
+        "boolean"
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL '1' YEAR = INTERVAL '12' MONTH AS a",
+      "types": [
+        "boolean"
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT DATE '2024-02-29' + INTERVAL 1 YEAR AS a, DATE '2024-03-31' - INTERVAL 1 MONTH AS b, DATE '2024-01-31' + INTERVAL 2 MONTHS AS c",
+      "types": [
+        "date",
+        "date",
+        "date"
+      ],
+      "rows": [
+        [
+          "2025-02-28",
+          "2024-02-29",
+          "2024-03-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL '1' MONTH / 2 AS a, INTERVAL '-1' MONTH / 2 AS b, INTERVAL '1' SECOND / 3 AS c, INTERVAL '-1' SECOND / 3 AS d",
+      "types": [
+        "interval year to month",
+        "interval year to month",
+        "interval day to second",
+        "interval day to second"
+      ],
+      "rows": [
+        [
+          "INTERVAL '0-1' YEAR TO MONTH",
+          "INTERVAL '-0-1' YEAR TO MONTH",
+          "INTERVAL '0 00:00:00.333333' DAY TO SECOND",
+          "INTERVAL '-0 00:00:00.333333' DAY TO SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT SUM(x) AS a, AVG(x) AS b FROM VALUES (INTERVAL 1 MONTH), (INTERVAL 2 MONTHS) AS t(x)",
+      "types": [
+        "interval month",
+        "interval year to month"
+      ],
+      "rows": [
+        [
+          "INTERVAL '3' MONTH",
+          "INTERVAL '0-2' YEAR TO MONTH"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT TIMESTAMP_NTZ '2024-03-31 00:00:00' + INTERVAL 1 MONTH AS a, TIMESTAMP '2024-01-01 00:00:00' - TIMESTAMP_NTZ '2024-01-01 00:00:00' AS b",
+      "types": [
+        "timestamp_ntz",
+        "interval day to second"
+      ],
+      "rows": [
+        [
+          "2024-04-30 00:00:00",
+          "INTERVAL '0 00:00:00' DAY TO SECOND"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT INTERVAL 1 DAY * 1.5 AS a, INTERVAL -1 MONTH / 2 AS b",
+      "types": [
+        "interval day to second",
+        "interval year to month"
+      ],
+      "rows": [
+        [
+          "INTERVAL '1 12:00:00' DAY TO SECOND",
+          "INTERVAL '-0-1' YEAR TO MONTH"
+        ]
+      ]
+    }
+  ]
+}

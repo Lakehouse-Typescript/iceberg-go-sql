@@ -1,0 +1,5 @@
+The Spark ANSI reference fixture is from Lakehouse-Typescript/iceberg-sql.
+https://github.com/Lakehouse-Typescript/iceberg-sql
+Source revision aecb61a99a73299a6d4b74f05d8aa06e86821919
+Source file test/data/spark-ansi-reference.json
+Licensed under the Apache License, Version 2.0.
