@@ -6,7 +6,7 @@ An embedded SQL engine for Go applications working with Apache Iceberg tables.
 It uses iceberg-go for catalogs, snapshots, scans and commits. The SQL dialect
 targets Spark 4 ANSI behavior and Iceberg extensions.
 
-[Quick start](#quickstart) · [Guides](docs/design.md) · [Development](#development) · [License](#license)
+[Quick start](#quickstart) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guides](docs/design.md) · [Development](#development) · [License](#license)
 
 ## Quickstart
 
