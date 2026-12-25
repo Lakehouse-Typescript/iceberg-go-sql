@@ -120,3 +120,20 @@ func TestReadOnlySessionConcurrentSnapshots(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestReadOnlyLimitOverrides(t *testing.T) {
+	limits := DefaultReadOnlyLimits()
+	limits.MaxResultRows = 1
+	session, err := NewReadOnlySessionWithLimits(limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := NewReadOnlySession().limits
+	if want.MaxResultRows != 10_000 || want.MaxScannedRows != 1_000_000 {
+		t.Fatal("default row budgets changed")
+	}
+	want.MaxResultRows = 1
+	if session.limits != want || !session.readOnly {
+		t.Fatalf("unexpected session limits: %+v", session.limits)
+	}
+}

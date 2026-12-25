@@ -22,6 +22,15 @@ func DefaultLimits() Limits {
 	return Limits{MaxWorkingMemoryBytes: 256 << 20, MaxStringBytes: 1 << 20, MaxRecursionLevels: 100, MaxRecursionRows: 1_000_000, MaxSpillBytes: 1 << 30}
 }
 
+// DefaultReadOnlyLimits returns independent budgets for a read-only session.
+// Adjust individual fields before calling NewReadOnlySessionWithLimits.
+func DefaultReadOnlyLimits() Limits {
+	limits := DefaultLimits()
+	limits.MaxResultRows = 10_000
+	limits.MaxScannedRows = 1_000_000
+	return limits
+}
+
 func (l Limits) validate() error {
 	for _, n := range []int64{l.MaxResultRows, l.MaxScannedRows, l.MaxWorkingMemoryBytes, l.MaxStringBytes, l.MaxRecursionLevels, l.MaxRecursionRows, l.MaxSpillBytes} {
 		if n < 0 {

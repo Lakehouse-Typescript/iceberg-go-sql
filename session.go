@@ -48,11 +48,8 @@ func NewSession() *Session {
 // Writes, catalog changes, and procedure calls are disabled. It also limits
 // each statement to 10,000 result rows and 1,000,000 scanned rows.
 func NewReadOnlySession() *Session {
-	limits := DefaultLimits()
-	limits.MaxResultRows = 10_000
-	limits.MaxScannedRows = 1_000_000
 	s := NewSession()
-	s.limits = limits
+	s.limits = DefaultReadOnlyLimits()
 	s.readOnly = true
 	return s
 }
