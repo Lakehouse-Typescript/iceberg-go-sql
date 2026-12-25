@@ -136,6 +136,13 @@ inspection and explain plans, and disables SQL writes and procedure calls.
 The default limits are 10,000 result rows and 1,000,000 scanned rows per
 statement. Use `NewReadOnlySessionWithLimits` to configure them.
 
+Start with `limits := icebergsql.DefaultReadOnlyLimits()` and set
+`limits.MaxResultRows = 1`. A query returning two rows now exceeds the budget.
+Set `limits.MaxResultRows = 0` and create a new session to allow both rows
+while keeping the 1,000,000-row scan limit and the memory and spill budgets.
+Run the [worked example](example_test.go) with
+`go test -run '^ExampleDefaultReadOnlyLimits$'` from this checkout.
+
 ```go
 sql := icebergsql.NewReadOnlySession()
 check(sql.AttachCatalog("prod", icebergsql.NewIcebergCatalog(catalog)))

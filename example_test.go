@@ -39,3 +39,23 @@ func check(err error) {
 		panic(err)
 	}
 }
+
+func ExampleDefaultReadOnlyLimits() {
+	limits := icebergsql.DefaultReadOnlyLimits()
+	limits.MaxResultRows = 1
+	limited, err := icebergsql.NewReadOnlySessionWithLimits(limits)
+	check(err)
+	ctx := context.Background()
+	_, err = limited.Query(ctx, "SELECT 1 UNION ALL SELECT 2")
+	fmt.Println(err != nil)
+
+	limits.MaxResultRows = 0
+	session, err := icebergsql.NewReadOnlySessionWithLimits(limits)
+	check(err)
+	result, err := session.Query(ctx, "SELECT 1 UNION ALL SELECT 2")
+	check(err)
+	fmt.Println(len(result.Rows), limits.MaxScannedRows)
+	// Output:
+	// true
+	// 2 1000000
+}
