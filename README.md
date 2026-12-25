@@ -1,5 +1,7 @@
 # Iceberg Go SQL
 
+Go 1.26.3+ · [Setup](#quickstart) · [Ecosystem][lh-hub]
+
 An embedded SQL engine for Go applications working with Apache Iceberg tables.
 It uses iceberg-go for catalogs, snapshots, scans and commits. The SQL dialect
 targets Spark 4 ANSI behavior and Iceberg extensions.
@@ -189,3 +191,5 @@ SPARK_ICEBERG_JAR=/path/to/iceberg-spark-runtime.jar \
 
 Apache License 2.0. See [LICENSE](LICENSE) and the reference fixture notices in
 [testdata/NOTICE](testdata/NOTICE).
+
+[lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs
