@@ -1,10 +1,8 @@
-# Iceberg Go SQL
+# Iceberg Go SQL — Embedded queries for Apache Iceberg
 
-Go 1.26.3+ · [Setup](#quickstart) · [Ecosystem][lh-hub]
+Query and update Apache Iceberg tables with an embedded SQL engine for Go applications. The engine uses iceberg-go for catalogs, snapshots, scans, and commits. Its SQL dialect targets Spark 4 ANSI behavior and Iceberg extensions.
 
-An embedded SQL engine for Go applications working with Apache Iceberg tables.
-It uses iceberg-go for catalogs, snapshots, scans and commits. The SQL dialect
-targets Spark 4 ANSI behavior and Iceberg extensions.
+Go 1.26.3+ · [Ecosystem][lh-hub]
 
 [Quick start](#quickstart) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guides](docs/design.md) · [Development](#development) · [License](#license)
 

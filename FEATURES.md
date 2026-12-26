@@ -1,4 +1,6 @@
-# Iceberg SQL for Go features
+# Iceberg Go SQL features
+
+[Quick start](README.md#quickstart) · [iceberg-go-sql](README.md)
 
 ## Connect data
 
