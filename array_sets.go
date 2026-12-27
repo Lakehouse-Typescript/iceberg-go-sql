@@ -61,8 +61,14 @@ func bindArraySet(name string, args []boundExpr) (boundExpr, error) {
 		return boundExpr{}, failure(InvalidArgument, "%s requires orderable elements", name)
 	}
 	result := Type{Kind: ArrayKind, Element: &elem}
+	evaluate := evaluateArraySet
 	if name == "ARRAYS_OVERLAP" {
 		result = Type{Kind: BooleanKind}
+		// A match short-circuits the probe side. Keep casts on their original
+		// sides so changing array lengths cannot hide or introduce a cast error.
+		if args[0].typ.String() != args[1].typ.String() {
+			evaluate = evaluateArraySetInOrder
+		}
 	}
 	return boundExpr{result, func(e *execution, row Row) (any, error) {
 		arrays := make([][]any, len(args))
@@ -77,17 +83,20 @@ func bindArraySet(name string, args []boundExpr) (boundExpr, error) {
 			}
 			arrays[i] = a
 		}
-		return evaluateArraySet(e, name, elem, arrays)
+		return evaluate(e, name, elem, arrays)
 	}}, nil
 }
 
 func evaluateArraySet(e *execution, name string, elem Type, arrays [][]any) (any, error) {
-	if name == "ARRAYS_OVERLAP" && (len(arrays[0]) == 0 || len(arrays[1]) == 0) {
-		return false, nil
-	}
-	// Only overlap is symmetric: index the smaller input and probe the larger one.
 	if name == "ARRAYS_OVERLAP" && len(arrays[0]) < len(arrays[1]) {
 		arrays = [][]any{arrays[1], arrays[0]}
+	}
+	return evaluateArraySetInOrder(e, name, elem, arrays)
+}
+
+func evaluateArraySetInOrder(e *execution, name string, elem Type, arrays [][]any) (any, error) {
+	if name == "ARRAYS_OVERLAP" && (len(arrays[0]) == 0 || len(arrays[1]) == 0) {
+		return false, nil
 	}
 	if name == "ARRAY_INTERSECT" && (len(arrays[0]) == 0 || len(arrays[1]) == 0) ||
 		name == "ARRAY_EXCEPT" && len(arrays[0]) == 0 {

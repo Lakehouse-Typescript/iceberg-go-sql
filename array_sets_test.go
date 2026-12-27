@@ -162,3 +162,18 @@ func BenchmarkArraysOverlapSkewed(b *testing.B) {
 		}
 	}
 }
+
+func TestArraysOverlapCastOrder(t *testing.T) {
+	s := NewSession()
+	for _, values := range []string{"array(1)", "array(1, 2, 3)"} {
+		// The right input is fully cast before the first left-side match.
+		_, err := s.Query(context.Background(), "SELECT arrays_overlap("+values+", array('1', 'bad'))")
+		if !IsCode(err, InvalidCast) {
+			t.Errorf("right cast with %s: got %v, want InvalidCast", values, err)
+		}
+		result, err := s.Query(context.Background(), "SELECT arrays_overlap(array('1', 'bad'), "+values+")")
+		if err != nil || !reflect.DeepEqual(result.Rows, []Row{{true}}) {
+			t.Errorf("left match with %s: got %v, %v, want true", values, result, err)
+		}
+	}
+}
