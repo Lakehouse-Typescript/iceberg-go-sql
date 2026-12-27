@@ -85,6 +85,10 @@ func evaluateArraySet(e *execution, name string, elem Type, arrays [][]any) (any
 	if name == "ARRAYS_OVERLAP" && (len(arrays[0]) == 0 || len(arrays[1]) == 0) {
 		return false, nil
 	}
+	// Only overlap is symmetric: index the smaller input and probe the larger one.
+	if name == "ARRAYS_OVERLAP" && len(arrays[0]) < len(arrays[1]) {
+		arrays = [][]any{arrays[1], arrays[0]}
+	}
 	if name == "ARRAY_INTERSECT" && (len(arrays[0]) == 0 || len(arrays[1]) == 0) ||
 		name == "ARRAY_EXCEPT" && len(arrays[0]) == 0 {
 		return []any{}, nil
@@ -99,14 +103,12 @@ func evaluateArraySet(e *execution, name string, elem Type, arrays [][]any) (any
 		cast = canonicalSetValue(cast)
 		return cast, valueKey(cast), nil
 	}
-	addKey := func(set map[string]struct{}, key string) error {
-		if _, exists := set[key]; exists {
-			return nil
-		}
+	keys := make(map[string]struct{})
+	insert := func(key string) error {
 		if err := lease.add(64 + int64(len(key))); err != nil {
 			return err
 		}
-		set[key] = struct{}{}
+		keys[key] = struct{}{}
 		return nil
 	}
 	checkContext := func(i int) error {
@@ -115,7 +117,6 @@ func evaluateArraySet(e *execution, name string, elem Type, arrays [][]any) (any
 		}
 		return nil
 	}
-	right := make(map[string]struct{})
 	unknown := false
 	if name == "ARRAY_INTERSECT" || name == "ARRAY_EXCEPT" || name == "ARRAYS_OVERLAP" {
 		for i, v := range arrays[1] {
@@ -130,12 +131,14 @@ func evaluateArraySet(e *execution, name string, elem Type, arrays [][]any) (any
 			if err != nil {
 				return nil, err
 			}
-			if err := addKey(right, key); err != nil {
+			if _, exists := keys[key]; exists {
+				continue
+			}
+			if err := insert(key); err != nil {
 				return nil, err
 			}
 		}
 	}
-	seen := make(map[string]struct{})
 	out := make([]any, 0)
 	for index, a := range arrays {
 		if index > 0 && name != "ARRAY_UNION" {
@@ -153,21 +156,27 @@ func evaluateArraySet(e *execution, name string, elem Type, arrays [][]any) (any
 			if err != nil {
 				return nil, err
 			}
-			_, inRight := right[key]
-			if name == "ARRAYS_OVERLAP" {
-				if inRight {
+			_, found := keys[key]
+			switch name {
+			case "ARRAYS_OVERLAP":
+				if found {
 					return true, nil
 				}
 				continue
-			}
-			if name == "ARRAY_INTERSECT" && !inRight || name == "ARRAY_EXCEPT" && inRight {
-				continue
-			}
-			if _, exists := seen[key]; exists {
-				continue
-			}
-			if err := addKey(seen, key); err != nil {
-				return nil, err
+			case "ARRAY_INTERSECT":
+				if !found {
+					continue
+				}
+				// Consume each matching key once, in left-hand order.
+				delete(keys, key)
+			default:
+				// For EXCEPT the keys already include the values to exclude.
+				if found {
+					continue
+				}
+				if err := insert(key); err != nil {
+					return nil, err
+				}
 			}
 			if err := lease.add(16 + estimateValue(cast, 0)); err != nil {
 				return nil, err

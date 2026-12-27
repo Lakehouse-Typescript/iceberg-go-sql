@@ -122,3 +122,43 @@ func TestArraySetEvaluationFailures(t *testing.T) {
 		}
 	}
 }
+
+func TestArraySetUsesOneIndex(t *testing.T) {
+	elem := Type{Kind: IntKind}
+	many := make([]any, 1024)
+	for i := range many {
+		many[i] = int64(i)
+	}
+	for _, tc := range []struct {
+		name        string
+		left, right []any
+		want        any
+	}{
+		{"ARRAYS_OVERLAP", []any{int64(0)}, many, true},
+		{"ARRAYS_OVERLAP", many, []any{int64(1023)}, true},
+		{"ARRAYS_OVERLAP", []any{nil, int64(-1)}, many, nil},
+		{"ARRAYS_OVERLAP", many, []any{nil, int64(-1)}, nil},
+		{"ARRAYS_OVERLAP", []any{int64(-1)}, many, false},
+		{"ARRAY_INTERSECT", []any{int64(3), int64(3), int64(1)}, []any{int64(3)}, []any{int64(3)}},
+	} {
+		budget := &queryBudget{limits: Limits{MaxWorkingMemoryBytes: 128}}
+		got, err := evaluateArraySet(&execution{budget: budget}, tc.name, elem, [][]any{tc.left, tc.right})
+		if err != nil || !reflect.DeepEqual(got, tc.want) || budget.memory != 0 {
+			t.Errorf("%s lengths (%d, %d): got %v, %v, retained %d bytes; want %v", tc.name, len(tc.left), len(tc.right), got, err, budget.memory, tc.want)
+		}
+	}
+}
+
+func BenchmarkArraysOverlapSkewed(b *testing.B) {
+	values := make([]any, 4096)
+	for i := range values {
+		values[i] = int64(i)
+	}
+	input := [][]any{{int64(0)}, values}
+	b.ReportAllocs()
+	for b.Loop() {
+		if got, err := evaluateArraySet(nil, "ARRAYS_OVERLAP", Type{Kind: IntKind}, input); err != nil || got != true {
+			b.Fatalf("got %v, %v", got, err)
+		}
+	}
+}

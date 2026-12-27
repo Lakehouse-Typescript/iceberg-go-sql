@@ -4,12 +4,19 @@ Query and update Apache Iceberg tables with an embedded SQL engine for Go applic
 
 Go 1.26.3+ · [Ecosystem][lh-hub]
 
-[Quick start](#quickstart) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guides](docs/design.md) · [Development](#development) · [License](#license)
+[Quick start](#quickstart) · [Streaming](#streaming) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guides](docs/design.md) · [Development](#development) · [License](#license)
 
 ## Quickstart
 
-Go 1.26.3 or later is required. This example creates a temporary local warehouse,
-writes a table and reads it with a parameterized query.
+From the checkout, run the [executable example](example_test.go) with Go 1.26.3 or later.
+
+```sh
+go test -run '^ExampleSession$' -v .
+```
+
+The example creates a temporary local warehouse and writes two events. Binding
+`2` to `$1` selects the purchase. The test checks the program's output against
+`[[2 purchase]]` and removes the warehouse on exit.
 
 ```go
 package main
@@ -55,9 +62,8 @@ func check(err error) {
 }
 ```
 
-The same workflow is verified in [example_test.go](example_test.go). For a local
-checkout, add the module to your Go workspace or use a Go module replacement
-pointing to this directory.
+To run the program in another project, add this checkout to your Go workspace
+or point a Go module replacement at this directory.
 
 The suite also runs against a local `iceberg-go` checkout. To develop both
 modules together, include them in the same Go workspace.
