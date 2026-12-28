@@ -17,4 +17,4 @@
 - Read incrementally through a closeable cursor and stop after the required rows.
 - Configure result, scan, working memory and spill budgets on read-only sessions.
 
-[Query and write](README.md#query-and-write) · [Streaming](README.md#streaming) · [Read-only sessions](README.md#read-only-sessions)
+[Query and write](GUIDE.md#query-and-write) · [Streaming](GUIDE.md#streaming) · [Read-only sessions](GUIDE.md#read-only-sessions)
