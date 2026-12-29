@@ -1,6 +1,6 @@
-# Iceberg Go SQL — Embedded SQL for Apache Iceberg
+# Iceberg Go SQL
 
-Query and update Apache Iceberg tables from Go. The engine uses iceberg-go for catalogs, scans and commits, with SQL syntax based on Spark 4 ANSI mode and Iceberg extensions.
+Query and update Apache Iceberg tables directly from Go. Write SQL using Spark 4 ANSI syntax and Iceberg extensions. The engine uses `iceberg-go` for catalog access, scans and commits.
 
 Go 1.26.3+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Fixture notices](testdata/NOTICE)
 
@@ -8,23 +8,23 @@ Go 1.26.3+ · [Quick start](#quick-start) · [Features](https://github.com/Lakeh
 
 ## Quick start
 
-Run the [Go example](example_test.go) from this checkout.
+Run the [Go example](example_test.go) from the repository root. It creates a temporary warehouse and writes two events.
 
 ```sh
 go test -run '^ExampleSession$' -v .
 ```
 
-The example writes two events to a temporary warehouse and runs this query with `2` bound to `$1`.
+The events are a view (ID `1`) and a purchase (ID `2`). The query starts at ID `2`, which the example passes as `$1`.
 
 ```sql
 SELECT id, kind FROM db.events WHERE id >= $1 ORDER BY id
 ```
 
-The test checks that the result is `[[2 purchase]]` and removes the warehouse on exit.
+`PASS` means the query returned `[[2 purchase]]`. The test removes the warehouse when it finishes.
 
 ## Use the Go module
 
-Import `github.com/iceberg-capybara/iceberg-go-sql` as `icebergsql`. The [complete program](GUIDE.md#run-the-program) opens a local catalog, writes two rows and runs a parameterized query.
+Import `github.com/iceberg-capybara/iceberg-go-sql` as `icebergsql`. The [complete program](GUIDE.md#run-the-program) shows how to open a local catalog, write two rows and query them with a parameter.
 
 ## Guides
 
