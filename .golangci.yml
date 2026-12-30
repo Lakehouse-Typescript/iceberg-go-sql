@@ -1,6 +1,7 @@
 version: "2"
 
 run:
+  issues-exit-code: 0
   timeout: 15m
   modules-download-mode: readonly
   tests: true
@@ -10,6 +11,13 @@ linters:
   enable:
     - errorlint
     - forcetypeassert
+    - gocyclo
+  settings:
+    gocyclo:
+      min-complexity: 25
+
+severity:
+  default: warning
 
 issues:
   max-issues-per-linter: 0

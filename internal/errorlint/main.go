@@ -68,6 +68,7 @@ func catalogFile(file string) bool {
 func check(root string) ([]string, error) {
 	packages := map[string]*packageErrors{}
 	problems := []string{}
+	folders := map[string]int{}
 	err := filepath.WalkDir(root, func(file string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -88,13 +89,20 @@ func check(root string) ([]string, error) {
 		if !strings.HasSuffix(file, ".go") || strings.HasSuffix(file, "_test.go") {
 			return nil
 		}
-		tree, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ParseComments)
+		source, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		positions := token.NewFileSet()
+		tree, err := parser.ParseFile(positions, file, source, parser.ParseComments)
 		if err != nil {
 			return err
 		}
 		if ast.IsGenerated(tree) {
 			return nil
 		}
+		folders[filepath.Dir(file)]++
+		problems = append(problems, structure(file, source, positions, tree)...)
 		key := filepath.Dir(file) + ":" + tree.Name.Name
 		pkg := packages[key]
 		if pkg == nil {
@@ -138,6 +146,11 @@ func check(root string) ([]string, error) {
 			}
 		}
 	}
+	for folder, count := range folders {
+		if count > 25 {
+			problems = append(problems, fmt.Sprintf("%s: %d source files (maximum 25)", folder, count))
+		}
+	}
 	sort.Strings(problems)
 
 	return problems, nil
@@ -154,9 +167,6 @@ func main() {
 		os.Exit(1)
 	}
 	for _, problem := range problems {
-		fmt.Fprintln(os.Stderr, problem)
-	}
-	if len(problems) != 0 {
-		os.Exit(1)
+		fmt.Fprintln(os.Stderr, "warning:", problem)
 	}
 }

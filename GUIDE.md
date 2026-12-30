@@ -165,13 +165,16 @@ CGO_ENABLED=0 go test ./...
 go test -race ./...
 go test -run '^$' -fuzz FuzzParse -fuzztime 30s
 go test -run '^$' -bench . -benchmem
+make lint
 golangci-lint run
 ```
 
 Install [golangci-lint v2.16.0](https://github.com/golangci/golangci-lint/releases/tag/v2.16.0)
 to match CI. The [lint configuration](.golangci.yml) checks production code and
 tests for standard Go issues, unchecked type assertions and error handling.
-A clean scan gives the lint job a green check.
+Lint reports warnings. Keep complexity at 25 or less and nesting within four
+levels. `make lint` checks the error catalog, file and function sizes (500 and
+120 code lines), and packages with more than 25 source files.
 
 The CI workflow runs lint, formatting, vet, standard, race, pure-Go and parser
 fuzz checks. The manually dispatched Spark interoperability workflow uses

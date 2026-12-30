@@ -2,6 +2,9 @@ package icebergsql
 
 import (
 	"context"
+	"encoding/json"
+	"math"
+	"os"
 	"reflect"
 	"testing"
 )
@@ -117,6 +120,121 @@ func TestNullTemporalArithmetic(t *testing.T) {
 	for _, sql := range []string{"NULL / INTERVAL 1 DAY", "INTERVAL 1 DAY % NULL", "TIMESTAMP '2024-01-01 00:00:00' + NULL"} {
 		if _, err := NewSession().Query(context.Background(), "SELECT "+sql); !IsCode(err, InvalidArgument) {
 			t.Errorf("%s: expected type error, got %v", sql, err)
+		}
+	}
+}
+
+func TestSparkIntervalReference(t *testing.T) {
+	data, err := os.ReadFile("testdata/spark-interval-reference.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Version string
+		Queries []struct {
+			SQL   string
+			Types []string
+			Rows  [][]any
+		}
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil || len(fixture.Queries) == 0 {
+		t.Fatalf("invalid reference fixture: %v", err)
+	}
+	for _, q := range fixture.Queries {
+		t.Run(q.SQL, func(t *testing.T) {
+			result, err := NewSession().Query(context.Background(), q.SQL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(result.Columns) != len(q.Types) {
+				t.Fatalf("got %d columns, want %d", len(result.Columns), len(q.Types))
+			}
+			for i, column := range result.Columns {
+				if column.Type.String() != q.Types[i] {
+					t.Errorf("column %d: got %s, want %s", i, column.Type, q.Types[i])
+				}
+			}
+			rows := make([][]any, len(result.Rows))
+			for i, row := range result.Rows {
+				rows[i] = make([]any, len(row))
+				for j, v := range row {
+					switch x := v.(type) {
+					case Interval, Date, Timestamp, TimestampTZ, TimestampNS, TimestampTZNS, Decimal:
+						rows[i][j] = valueString(x)
+					case int64:
+						rows[i][j] = float64(x)
+					default:
+						rows[i][j] = v
+					}
+				}
+			}
+			if !reflect.DeepEqual(rows, q.Rows) {
+				t.Errorf("got %#v, want %#v", rows, q.Rows)
+			}
+		})
+	}
+}
+
+func TestIntervalTypeAndValueEdges(t *testing.T) {
+	null := Type{Kind: NullKind}
+	date := Type{Kind: DateKind}
+	integer := Type{Kind: LongKind}
+	ts := Type{Kind: TimestampNSKind}
+	invalid := Type{Kind: IntervalKind, Interval: "invalid"}
+	day := Type{Kind: IntervalKind, Interval: "day"}
+	cal := Type{Kind: IntervalKind, Interval: calendarQualifier}
+	for _, tc := range []struct {
+		op   string
+		a, b Type
+		want Kind
+		bad  bool
+	}{
+		{"+", null, day, IntervalKind, false},
+		{"*", null, cal, IntervalKind, false},
+		{"*", null, invalid, "", true},
+		{"/", null, day, "", true},
+		{"+", null, date, DateKind, false},
+		{"-", null, date, IntervalKind, false},
+		{"-", null, ts, IntervalKind, false},
+		{"*", integer, invalid, "", true},
+		{"+", date, invalid, "", true},
+		{"+", integer, date, DateKind, false},
+		{"+", day, date, DateKind, false},
+		{"-", ts, date, IntervalKind, false},
+	} {
+		got, handled, err := intervalArithmeticType(tc.op, tc.a, tc.b)
+		if !handled || (err != nil) != tc.bad || !tc.bad && got.Kind != tc.want {
+			t.Errorf("%s %s %s: %s, %v, %v", tc.a, tc.op, tc.b, got, handled, err)
+		}
+	}
+	for _, tc := range []struct {
+		op   string
+		a, b any
+		typ  Type
+		bad  bool
+	}{
+		{"+", int64(2), Date(0), date, false},
+		{"+", Date(0), "bad", date, true},
+		{"+", Date(math.MaxInt32), int64(1), date, true},
+		{"-", "bad", Timestamp(0), Type{Kind: IntervalKind, Interval: "day to second"}, true},
+		{"-", Timestamp(0), "bad", Type{Kind: IntervalKind, Interval: "day to second"}, true},
+		{"+", Interval{Qualifier: "day", Microseconds: microsPerDay}, Date(0), date, false},
+		{"+", "bad", int64(1), date, true},
+	} {
+		if _, err := intervalArithmetic(tc.op, tc.a, tc.b, tc.typ); (err != nil) != tc.bad {
+			t.Errorf("%v %s %v: %v", tc.a, tc.op, tc.b, err)
+		}
+	}
+	for _, tc := range []struct {
+		value any
+		typ   Type
+	}{
+		{TimestampNS(0), Type{Kind: TimestampNSKind}},
+		{TimestampTZNS(0), Type{Kind: TimestampTZNSKind}},
+	} {
+		got, err := addTemporalInterval(tc.value, Interval{Qualifier: "second", Microseconds: 1}, false, tc.typ)
+		if err != nil || valueType(got).Kind != tc.typ.Kind {
+			t.Errorf("%s: %T %v", tc.typ, got, err)
 		}
 	}
 }
