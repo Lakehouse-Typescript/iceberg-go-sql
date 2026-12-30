@@ -2,7 +2,7 @@
 
 Query and update Apache Iceberg tables directly from Go. Write SQL using Spark 4 ANSI syntax and Iceberg extensions. The engine uses `iceberg-go` for catalog access, scans and commits.
 
-Go 1.26.3+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Fixture notices](testdata/NOTICE)
+Go 1.26.3+ · [Quick start](#quick-start) · [Next step](#compare-the-same-table-across-languages) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Fixture notices](testdata/NOTICE)
 
 <a id="quickstart"></a>
 
@@ -25,6 +25,10 @@ SELECT id, kind FROM db.events WHERE id >= $1 ORDER BY id
 ## Use the Go module
 
 Import `github.com/iceberg-capybara/iceberg-go-sql` as `icebergsql`. The [complete program](GUIDE.md#run-the-program) shows how to open a local catalog, write two rows and query them with a parameter.
+
+## Compare the same table across languages
+
+In the [shared warehouse example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/iceberg-local.md), Go writes two rows and the TypeScript and C# readers open the same table. Check that both readers preserve the null and the ID `9007199254740993`.
 
 ## Guides
 
