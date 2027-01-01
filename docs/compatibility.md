@@ -1,5 +1,9 @@
 # SQL compatibility
 
+[Project overview](../README.md) · [Quick start](../README.md#quick-start) · [Features](../FEATURES.md) · [Guide](../GUIDE.md)
+
+[Queries](#queries) · [Expressions](#expressions) · [Iceberg tables](#iceberg-tables) · [Go values and errors](#go-values-and-errors) · [Resource limits](#resource-limits) · [Expansion areas](#expansion-areas) · [References](#references)
+
 Iceberg Go SQL targets Spark 4 ANSI SQL and the Iceberg SQL extensions.
 The Iceberg table specification guides storage behavior, followed by the
 corresponding Java implementation and practical Go conventions.

@@ -1,6 +1,6 @@
 # Iceberg SQL sessions and Go examples
 
-[Project overview and quick start](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [Features](FEATURES.md)
 
 - [Run the program](#run-the-program)
 - [Query and write](#query-and-write)

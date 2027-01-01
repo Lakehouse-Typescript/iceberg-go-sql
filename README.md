@@ -2,13 +2,13 @@
 
 Query and update Apache Iceberg tables directly from Go. Write SQL using Spark 4 ANSI syntax and Iceberg extensions. The engine uses `iceberg-go` for catalog access, scans and commits.
 
-Go 1.26.3+ · [Quick start](#quick-start) · [Next step](#compare-the-same-table-across-languages) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Fixture notices](testdata/NOTICE)
+Go 1.26.3+ · [Quick start](#quick-start) · [Compare the same table across languages](#compare-the-same-table-across-languages) · [Features](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-go-sql/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Fixture notices](testdata/NOTICE)
 
 <a id="quickstart"></a>
 
 ## Quick start
 
-Run the [Go example](example_test.go) from the repository root. It creates a temporary warehouse and writes two events.
+Use a bound SQL parameter to select the second of two events. Run the [Go example](example_test.go) from the repository root to create a temporary warehouse, write both events and check the query result.
 
 ```sh
 go test -run '^ExampleSession$' -v .

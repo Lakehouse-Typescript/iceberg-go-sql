@@ -1,5 +1,7 @@
 # Design
 
+[Project overview](../README.md) · [Quick start](../README.md#quick-start) · [Features](../FEATURES.md) · [Guide](../GUIDE.md)
+
 The engine runs in process in Go. The parser produces a syntax tree, the binder
 resolves names and types, and execution operators expose results through a
 closeable row cursor. Blocking operators track their working memory through a
