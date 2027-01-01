@@ -1,25 +1,50 @@
 package icebergsql
 
-import (
-	"math"
-)
+import "math"
 
 // Limits controls resources consumed by each statement. Zero disables a limit.
 // Start with DefaultLimits to retain the defaults for the other settings.
 type Limits struct {
-	MaxResultRows         int64
-	MaxScannedRows        int64
+	// MaxResultRows counts all rows returned through a result cursor.
+	MaxResultRows int64
+	// MaxScannedRows counts rows delivered to the engine across table scans.
+	MaxScannedRows int64
+	// MaxWorkingMemoryBytes bounds estimated memory for tracked operators and results.
 	MaxWorkingMemoryBytes int64
-	MaxStringBytes        int64
-	MaxRecursionLevels    int64
-	MaxRecursionRows      int64
-	MaxSpillBytes         int64
-	SpillDirectory        string
-	DisableSpill          bool
+	// MaxStringBytes bounds the size of one string, binary, spatial or variant value.
+	MaxStringBytes int64
+	// MaxRecursionLevels counts the anchor of each recursive binding as level one.
+	MaxRecursionLevels int64
+	// MaxRecursionRows counts all rows produced by each recursive binding.
+	MaxRecursionRows int64
+	// MaxSpillBytes bounds temporary storage shared by the statement.
+	MaxSpillBytes int64
+	// SpillDirectory selects the directory for temporary files.
+	SpillDirectory string
+	// DisableSpill keeps spillable operations in memory.
+	DisableSpill bool
 }
 
+// Budget field names shared by [InvalidLimitError] and [LimitError.Field].
+const (
+	MaxResultRowsField         = "MaxResultRows"
+	MaxScannedRowsField        = "MaxScannedRows"
+	MaxWorkingMemoryBytesField = "MaxWorkingMemoryBytes"
+	MaxStringBytesField        = "MaxStringBytes"
+	MaxRecursionLevelsField    = "MaxRecursionLevels"
+	MaxRecursionRowsField      = "MaxRecursionRows"
+	MaxSpillBytesField         = "MaxSpillBytes"
+)
+
+// DefaultLimits returns the per-statement budgets used by NewSession.
 func DefaultLimits() Limits {
-	return Limits{MaxWorkingMemoryBytes: 256 << 20, MaxStringBytes: 1 << 20, MaxRecursionLevels: 100, MaxRecursionRows: 1_000_000, MaxSpillBytes: 1 << 30}
+	return Limits{
+		MaxWorkingMemoryBytes: 256 << 20,
+		MaxStringBytes:        1 << 20,
+		MaxRecursionLevels:    100,
+		MaxRecursionRows:      1_000_000,
+		MaxSpillBytes:         1 << 30,
+	}
 }
 
 // DefaultReadOnlyLimits returns independent budgets for a read-only session.
@@ -31,10 +56,28 @@ func DefaultReadOnlyLimits() Limits {
 	return limits
 }
 
-func (l Limits) validate() error {
-	for _, n := range []int64{l.MaxResultRows, l.MaxScannedRows, l.MaxWorkingMemoryBytes, l.MaxStringBytes, l.MaxRecursionLevels, l.MaxRecursionRows, l.MaxSpillBytes} {
-		if n < 0 {
-			return failure(InvalidArgument, "resource limits must be nonnegative")
+// Validate checks the supplied budgets without applying session defaults.
+// Zero disables a budget. A negative value returns [InvalidArgument] with
+// an [InvalidLimitError] identifying the first invalid field in declaration order.
+func (l Limits) Validate() error {
+	for _, limit := range [...]struct {
+		field string
+		value int64
+	}{
+		{MaxResultRowsField, l.MaxResultRows},
+		{MaxScannedRowsField, l.MaxScannedRows},
+		{MaxWorkingMemoryBytesField, l.MaxWorkingMemoryBytes},
+		{MaxStringBytesField, l.MaxStringBytes},
+		{MaxRecursionLevelsField, l.MaxRecursionLevels},
+		{MaxRecursionRowsField, l.MaxRecursionRows},
+		{MaxSpillBytesField, l.MaxSpillBytes},
+	} {
+		if limit.value < 0 {
+			return &Error{
+				Code:    InvalidArgument,
+				Message: "invalid SQL limits",
+				Cause:   &InvalidLimitError{Field: limit.field, Value: limit.value},
+			}
 		}
 	}
 	return nil

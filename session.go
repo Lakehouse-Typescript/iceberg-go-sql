@@ -67,12 +67,19 @@ func NewReadOnlySessionWithLimits(limits Limits) (*Session, error) {
 
 // NewSessionWithLimits configures independent resource limits for each statement.
 func NewSessionWithLimits(limits Limits) (*Session, error) {
-	if err := limits.validate(); err != nil {
+	if err := limits.Validate(); err != nil {
 		return nil, err
 	}
 	s := NewSession()
 	s.limits = limits
 	return s, nil
+}
+
+// Limits returns a copy of the session's per-statement resource limits.
+// Change the copy to configure a new session with NewSessionWithLimits or
+// NewReadOnlySessionWithLimits.
+func (s *Session) Limits() Limits {
+	return s.limits
 }
 
 // SetPartitionOverwriteMode changes the mode for subsequent statements.

@@ -13,10 +13,42 @@ type SyntaxError struct {
 	Message string
 }
 
-// LimitError reports an estimated or measured resource limit.
+// InvalidLimitError identifies a rejected [Limits] field and its supplied value.
+// Use [errors.As] to inspect the cause of an [InvalidArgument] error.
+type InvalidLimitError struct {
+	Field string
+	Value int64
+}
+
+// LimitError reports a resource budget exceeded while executing a statement.
+// Use [errors.As] to inspect the estimated or measured usage in Actual.
+// Name is the display label. Use [LimitError.Field] to identify the budget.
 type LimitError struct {
 	Name          string
 	Limit, Actual int64
+}
+
+// Field returns the [Limits] field for this measurement, or an empty string
+// for an unknown resource. A statement can set its own recursion ceiling.
+func (e *LimitError) Field() string {
+	switch e.Name {
+	case "result rows":
+		return MaxResultRowsField
+	case "scanned rows":
+		return MaxScannedRowsField
+	case "working memory bytes":
+		return MaxWorkingMemoryBytesField
+	case "string bytes":
+		return MaxStringBytesField
+	case "recursion levels":
+		return MaxRecursionLevelsField
+	case "recursion rows":
+		return MaxRecursionRowsField
+	case "spill bytes":
+		return MaxSpillBytesField
+	default:
+		return ""
+	}
 }
 
 type ErrorCode string
@@ -62,6 +94,10 @@ func IsCode(err error, code ErrorCode) bool {
 
 func (e *SyntaxError) Error() string {
 	return fmt.Sprintf("%s at line %d, column %d", e.Message, e.Line, e.Column)
+}
+
+func (e *InvalidLimitError) Error() string {
+	return fmt.Sprintf("%s must be nonnegative, got %d", e.Field, e.Value)
 }
 
 func (e *LimitError) Error() string {

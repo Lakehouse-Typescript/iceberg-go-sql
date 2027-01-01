@@ -326,17 +326,18 @@ func TestRecursiveQueries(t *testing.T) {
 
 func TestResourceLimits(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
+		field  string
 		limits Limits
 		sql    string
 	}{
-		{"result", Limits{MaxResultRows: 2}, "SELECT id FROM sales ORDER BY id"},
-		{"scan", Limits{MaxScannedRows: 2}, "SELECT id FROM sales"},
-		{"memory", Limits{MaxWorkingMemoryBytes: 64}, "SELECT id FROM sales ORDER BY id"},
-		{"string", Limits{MaxStringBytes: 3}, "SELECT concat('ab', 'cd')"},
-		{"recursion rows", Limits{MaxRecursionRows: 2}, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<4) SELECT * FROM n"},
+		{MaxResultRowsField, Limits{MaxResultRows: 2}, "SELECT id FROM sales ORDER BY id"},
+		{MaxScannedRowsField, Limits{MaxScannedRows: 2}, "SELECT id FROM sales"},
+		{MaxWorkingMemoryBytesField, Limits{MaxWorkingMemoryBytes: 64}, "SELECT id FROM sales ORDER BY id"},
+		{MaxStringBytesField, Limits{MaxStringBytes: 3}, "SELECT concat('ab', 'cd')"},
+		{MaxRecursionLevelsField, Limits{MaxRecursionLevels: 2}, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<4) SELECT * FROM n"},
+		{MaxRecursionRowsField, Limits{MaxRecursionRows: 2}, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<4) SELECT * FROM n"},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(tc.field, func(t *testing.T) {
 			s, err := NewSessionWithLimits(tc.limits)
 			if err != nil {
 				t.Fatal(err)
@@ -350,7 +351,7 @@ func TestResourceLimits(t *testing.T) {
 				t.Fatalf("got %v", err)
 			}
 			var limit *LimitError
-			if !errors.As(err, &limit) || limit.Actual <= limit.Limit {
+			if !errors.As(err, &limit) || limit.Field() != tc.field || limit.Actual <= limit.Limit {
 				t.Fatalf("invalid limit error: %v", err)
 			}
 		})

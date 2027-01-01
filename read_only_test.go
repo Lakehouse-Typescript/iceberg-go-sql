@@ -128,12 +128,28 @@ func TestReadOnlyLimitOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := NewReadOnlySession().limits
+	want := NewReadOnlySession().Limits()
 	if want.MaxResultRows != 10_000 || want.MaxScannedRows != 1_000_000 {
 		t.Fatal("default row budgets changed")
 	}
 	want.MaxResultRows = 1
-	if session.limits != want || !session.readOnly {
-		t.Fatalf("unexpected session limits: %+v", session.limits)
+	if session.Limits() != want || !session.readOnly {
+		t.Fatalf("unexpected session limits: %+v", session.Limits())
+	}
+}
+
+func TestSessionLimitsAreIndependent(t *testing.T) {
+	if NewSession().Limits() != DefaultLimits() {
+		t.Fatal("unexpected session defaults")
+	}
+	limits := Limits{MaxResultRows: 1, SpillDirectory: t.TempDir(), DisableSpill: true}
+	session, err := NewSessionWithLimits(limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot := session.Limits()
+	snapshot.MaxResultRows = 0
+	if snapshot == limits || session.Limits() != limits {
+		t.Fatalf("mutating the snapshot changed the session: %+v", session.Limits())
 	}
 }

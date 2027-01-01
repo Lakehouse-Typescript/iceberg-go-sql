@@ -22,6 +22,16 @@ SELECT id, kind FROM db.events WHERE id >= $1 ORDER BY id
 
 `PASS` means the query returned `[[2 purchase]]`. The test removes the warehouse when it finishes.
 
+## Try a row limit
+
+Run the [read-only session example](example_test.go) to cap a two-row query at one row.
+
+```sh
+go test -run '^ExampleDefaultReadOnlyLimits$' -v .
+```
+
+The example checks `LimitError` for the one-row budget, then repeats the query with the result limit lifted. Both rows come back and the scan budget stays at one million rows. See [Validate a resource budget](GUIDE.md#validate-a-resource-budget) for configuration checks.
+
 ## Use the Go module
 
 Import `github.com/iceberg-capybara/iceberg-go-sql` as `icebergsql`. The [complete program](GUIDE.md#run-the-program) shows how to open a local catalog, write two rows and query them with a parameter.

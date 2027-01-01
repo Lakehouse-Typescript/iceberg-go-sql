@@ -156,6 +156,20 @@ and file mutation prefixes. Configure `MaxSpillBytes`, `SpillDirectory`, or
 `DisableSpill` with `NewSessionWithLimits`. Iceberg create-as-select streams its
 source once and publishes the table with its initial snapshot.
 
+## Validate a resource budget
+
+Start with `DefaultLimits()`, `DefaultReadOnlyLimits()` or a copy from
+`session.Limits()`. Call `limits.Validate()` to check a configuration before
+opening a session. Both constructors that accept limits perform the same
+check and use the supplied values exactly. Zero disables the individual budget.
+
+Use `errors.As` with `*icebergsql.InvalidLimitError` to read the configuration
+field and value. During execution, `*icebergsql.LimitError` reports the
+resource name, limit and actual usage. Compare `exceeded.Field()` with
+`icebergsql.MaxResultRowsField` to handle a row budget. The same constant
+works with `invalid.Field` during validation. See the
+[validation and query examples](example_test.go).
+
 ## Development
 
 ```sh

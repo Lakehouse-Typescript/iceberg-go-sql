@@ -2,6 +2,7 @@ package icebergsql_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 
@@ -47,15 +48,30 @@ func ExampleDefaultReadOnlyLimits() {
 	check(err)
 	ctx := context.Background()
 	_, err = limited.Query(ctx, "SELECT 1 UNION ALL SELECT 2")
-	fmt.Println(err != nil)
+	var exceeded *icebergsql.LimitError
+	if errors.As(err, &exceeded) && exceeded.Field() == icebergsql.MaxResultRowsField {
+		fmt.Println(exceeded.Name, exceeded.Limit, exceeded.Actual)
+	}
 
+	limits = limited.Limits()
 	limits.MaxResultRows = 0
 	session, err := icebergsql.NewReadOnlySessionWithLimits(limits)
 	check(err)
 	result, err := session.Query(ctx, "SELECT 1 UNION ALL SELECT 2")
 	check(err)
-	fmt.Println(len(result.Rows), limits.MaxScannedRows)
+	fmt.Println(len(result.Rows), session.Limits().MaxScannedRows)
 	// Output:
-	// true
+	// result rows 1 2
 	// 2 1000000
+}
+
+func ExampleLimits_Validate() {
+	limits := icebergsql.DefaultReadOnlyLimits()
+	limits.MaxScannedRows = -1
+	err := limits.Validate()
+	var invalid *icebergsql.InvalidLimitError
+	if errors.As(err, &invalid) {
+		fmt.Println(invalid.Field, invalid.Value)
+	}
+	// Output: MaxScannedRows -1
 }
